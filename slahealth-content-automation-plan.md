@@ -49,12 +49,12 @@
 
 ### Pipeline 1: Daily Healthcare News (highest priority — 5 existing posts)
 
-**Cadence:** Daily
-**Source:** PubMed (edat filter for last 24h) + RSS feeds from BMJ, Gastroenterology journal, Gut journal
+**Cadence:** Twice daily (morning + afternoon runs)
+**Source:** PubMed (edat filter for last 12h) + RSS feeds from BMJ, Gastroenterology journal, Gut journal
 
 **Steps:**
-1. `mcp__PubMed__search_articles` — query: `"gut microbiome OR gastrointestinal OR IBD OR IBS OR Crohn's OR colitis"`, sort by `edat`, filter last 24h, max 10 results
-2. `mcp__PubMed__get_article_metadata` — enrich top 3–5 articles with abstract, DOI, authors, journal
+1. `mcp__PubMed__search_articles` — query: `"gut microbiome OR gastrointestinal OR IBD OR IBS OR Crohn's OR colitis"`, sort by `edat`, filter last 12h, max 10 results per run
+2. `mcp__PubMed__get_article_metadata` — enrich top 1 article per run with abstract, DOI, authors, journal
 3. Claude API call → generate news summary at three reading levels (Novice / Educated / Technical) using structured prompt (see Prompts section)
 4. POST draft to `/wp-json/wp/v2/news` with:
    - `status: draft`
@@ -62,7 +62,7 @@
    - `meta: { reading_level, pathway_tag, source_doi }`
 5. Editorial review → publish
 
-**Expected output:** 3–5 news posts/week (curated from daily runs)
+**Expected output:** 2 news posts/day (14/week)
 
 ---
 
@@ -217,7 +217,7 @@ Flag this content as "Expert Opinion — AI Assisted Draft" for editorial review
 
 | Content Type | Manual (current) | Automated (target) |
 |---|---|---|
-| Healthcare News | ~0/week | 3–5/week |
+| Healthcare News | ~0/week | 2/day (14/week) |
 | Clinical Reviews | ~1/month | 2/week |
 | Expert Opinions | ~1/month | 2/month |
 | Infographics | ~1/month | 1/week |
